@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>COASTAL CITY RADAR — Mombasa</title>
+  <style>
+    :root {
+      --bg: #050b14;
+      --surface: #0c1726;
+      --card: #102033;
+      --border: #1e3550;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #f59e0b;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 80% 0%, #102944 0%, #050b14 55%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(5, 11, 20, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.14em;
+      white-space: nowrap;
+      color: var(--text);
+    }
+    .brand span { color: var(--accent); }
+    .loc {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0d2238, #081320);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hero h1 { margin: 0; font-size: 22px; }
+    .hero p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.active, button.primary {
+      background: var(--accent);
+      color: #03101d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    button.spot {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .card h3 { margin: 0; font-size: 16px; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .price { font-size: 14px; font-weight: 700; color: #e2e8f0; }
+    .actions { display: flex; gap: 8px; margin-top: 6px; }
+    .radar-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    canvas {
+      width: 100%;
+      height: 220px;
+      border-radius: 12px;
+      background: #040911;
+      border: 1px solid #16283e;
+      display: block;
+    }
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 30;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #03101d;
+      font-weight: 800;
+      border: none;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+    }
+    .drawer {
+      position: fixed;
+      right: 16px;
+      bottom: 70px;
+      width: min(340px, calc(100vw - 32px));
+      background: #0a1422;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 30;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+    }
+    .drawer.open { display: flex; }
+    .chat-log {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .bubble {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #102033;
+      border: 1px solid var(--border);
+    }
+    .bubble.me { align-self: flex-end; background: #143252; }
+    .chat-form { display: flex; gap: 6px; }
+    input {
+      flex: 1;
+      background: #050b14;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: #0d2618;
+      color: #86efac;
+      border: 1px solid #166534;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      display: none;
+      z-index: 40;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">COASTAL CITY <span>RADAR</span></div>
+    <div class="loc">Port Reitz · Mombasa</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Live Coastline Pulse</h1>
+      <p>Discover tonight's screenings, beach sessions, and pop-ups across Mombasa. Reserve in-app or choose <strong>PAY ON SPOT</strong>.</p>
+      <div class="filters" id="filters">
+        <button class="active" data-cat="All">All</button>
+        <button data-cat="Nightlife">Nightlife</button>
+        <button data-cat="Cinema">Cinema</button>
+        <button data-cat="Food">Food</button>
+        <button data-cat="Beach">Beach</button>
+      </div>
+    </section>
+
+    <section class="grid" id="eventsGrid"></section>
+
+    <section class="radar-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:14px;">Offline Route Radar</strong>
+        <span style="font-size:12px;color:var(--muted);" id="routeLabel">Origin: Port Reitz</span>
+      </div>
+      <canvas id="radarCanvas" width="840" height="220"></canvas>
+    </section>
+  </main>
+
+  <button class="fab" id="conciergeBtn">AI Concierge</button>
+
+  <div class="drawer" id="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:13px;">Coastal Concierge</strong>
+      <button id="closeDrawer" style="padding:3px 9px;">✕</button>
+    </div>
+    <div class="chat-log" id="chatLog">
+      <div class="bubble">Karibu! Ask me what's happening tonight around Port Reitz, Nyali, or Old Town.</div>
+    </div>
+    <form class="chat-form" id="chatForm">
+      <input id="chatInput" placeholder="e.g. Any late movies?" autocomplete="off" />
+      <button class="primary" type="submit">Go</button>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const EVENTS = [
+      { id: 1, title: "Open-Air Cinema Night", area: "Nyali", cat: "Cinema", time: "8:30 PM", price: "KES 500", x: 640, y: 80 },
+      { id: 2, title: "Sunset Acoustic & Grill", area: "Bamburi", cat: "Beach", time: "6:00 PM", price: "Free Entry", x: 740, y: 55 },
+      { id: 3, title: "Port Reitz Harbor Bites", area: "Port Reitz", cat: "Food", time: "7:00 PM", price: "KES 350", x: 180, y: 120 },
+      { id: 4, title: "Old Town Rooftop Sessions", area: "Old Town", cat: "Nightlife", time: "9:30 PM", price: "KES 800", x: 460, y: 145 }
+    ];
+
+    const grid = document.getElementById("eventsGrid");
+    const toast = document.getElementById("toast");
+    const canvas = document.getElementById("radarCanvas");
+    const ctx = canvas.getContext("2d");
+    const routeLabel = document.getElementById("routeLabel");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function drawRadar(target = null) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#11253c";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 60) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 55) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+      const origin = { x: 110, y: 125 };
+      if (target) {
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.moveTo(origin.x, origin.y);
+        ctx.lineTo(target.x, target.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        routeLabel.textContent = `Route: Port Reitz → ${target.area}`;
+      }
+      ctx.fillStyle = "#22c55e";
+      ctx.beginPath(); ctx.arc(origin.x, origin.y, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "12px system-ui";
+      ctx.fillText("Port Reitz", origin.x - 24, origin.y + 22);
+
+      EVENTS.forEach(ev => {
+        ctx.fillStyle = target && target.id === ev.id ? "#f59e0b" : "#38bdf8";
+        ctx.beginPath(); ctx.arc(ev.x, ev.y, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillText(ev.area, ev.x - 20, ev.y - 12);
+      });
+    }
+
+    function render(cat = "All") {
+      grid.innerHTML = "";
+      const list = cat === "All" ? EVENTS : EVENTS.filter(e => e.cat === cat);
+      list.forEach(ev => {
+        const el = document.createElement("article");
+        el.className = "card";
+        el.innerHTML = `
+          <span class="tag">${ev.cat}</span>
+          <h3>${ev.title}</h3>
+          <div class="meta">${ev.area} · ${ev.time}</div>
+          <div class="price">${ev.price}</div>
+          <div class="actions">
+            <button class="primary" data-book="${ev.id}">Book Now</button>
+            <button class="spot" data-spot="${ev.id}">PAY ON SPOT</button>
+            <button data-route="${ev.id}">Route</button>
+          </div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    grid.addEventListener("click", (e) => {
+      const bookId = e.target.getAttribute("data-book");
+      const spotId = e.target.getAttribute("data-spot");
+      const routeId = e.target.getAttribute("data-route");
+      if (bookId) {
+        const ev = EVENTS.find(x => x.id == bookId);
+        showToast(`Reserved: ${ev.title} (${ev.price})`);
+      } else if (spotId) {
+        const ev = EVENTS.find(x => x.id == spotId);
+        showToast(`Held for PAY ON SPOT: ${ev.title}`);
+      } else if (routeId) {
+        const ev = EVENTS.find(x => x.id == routeId);
+        drawRadar(ev);
+      }
+    });
+
+    document.getElementById("filters").addEventListener("click", (e) => {
+      const cat = e.target.getAttribute("data-cat");
+      if (!cat) return;
+      document.querySelectorAll("#filters button").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      render(cat);
+    });
+
+    const drawer = document.getElementById("drawer");
+    document.getElementById("conciergeBtn").addEventListener("click", () => drawer.classList.toggle("open"));
+    document.getElementById("closeDrawer").addEventListener("click", () => drawer.classList.remove("open"));
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const log = document.getElementById("chatLog");
+      const q = input.value.trim();
+      if (!q) return;
+      log.innerHTML += `<div class="bubble me">${q}</div>`;
+      input.value = "";
+      const ql = q.toLowerCase();
+      let reply = "Check tonight's picks above—tap Route on any card to plot from Port Reitz.";
+      if (ql.includes("movie") || ql.includes("cinema")) reply = "Open-Air Cinema Night is at Nyali at 8:30 PM (KES 500).";
+      else if (ql.includes("food") || ql.includes("eat")) reply = "Port Reitz Harbor Bites kicks off at 7:00 PM (KES 350).";
+      else if (ql.includes("beach")) reply = "Sunset Acoustic & Grill is in Bamburi at 6:00 PM — free entry.";
+      log.innerHTML += `<div class="bubble">${reply}</div>`;
+      log.scrollTop = log.scrollHeight;
+    });
+
+    render("All");
+    drawRadar(EVENTS[0]);
+  </script>
+</body>
+</html>
